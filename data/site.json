@@ -1,0 +1,48 @@
+{
+  "_تعليمات": "عدّل القيم بين علامتي التنصيص فقط. أي قيمة تُترك فارغة \"\" يُخفى عنصرها من الموقع تلقائياً. التواريخ بصيغة سنة-شهر-يوم مثل 2027-01-15. الحسابات والخريطة تُكتب روابط كاملة تبدأ بـ https://",
+
+  "org": {
+    "name": "اللجنة الشبابية بنادي نزوى الرياضي الثقافي",
+    "chair": "سلطان الحراصي"
+  },
+
+  "logos": {
+    "club": "assets/logos/club.png",
+    "committee": "assets/logos/committee.png",
+    "competition": "assets/logos/competition.png"
+  },
+
+  "registration": {
+    "url": "",
+    "deadline": ""
+  },
+
+  "contact": {
+    "phone": "",
+    "whatsapp": "",
+    "email": "",
+    "instagram": "",
+    "x": "",
+    "youtube": "",
+    "facebook": "",
+    "tiktok": "",
+    "mapUrl": ""
+  },
+
+  "mediaTeam": {
+    "contactText": "",
+    "contactUrl": ""
+  },
+
+  "ministryAccounts": ["@mcsyom", "@watad_mcsy"],
+
+  "clubQualifiers": [
+    { "field": "المناظرات",        "date": "", "time": "", "place": "", "supervisor": "", "supervisorPhone": "" },
+    { "field": "الإلقاء",           "date": "", "time": "", "place": "", "supervisor": "", "supervisorPhone": "" },
+    { "field": "الشعر الفصيح",      "date": "", "time": "", "place": "", "supervisor": "", "supervisorPhone": "" },
+    { "field": "الشعر الشعبي",      "date": "", "time": "", "place": "", "supervisor": "", "supervisorPhone": "" },
+    { "field": "الفنون التشكيلية",  "date": "", "time": "", "place": "", "supervisor": "", "supervisorPhone": "" },
+    { "field": "بيانات المستقبل",   "date": "", "time": "", "place": "", "supervisor": "", "supervisorPhone": "" },
+    { "field": "ريادة الأعمال",     "date": "", "time": "", "place": "", "supervisor": "", "supervisorPhone": "" }
+  ]
+}
