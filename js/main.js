@@ -86,9 +86,9 @@
     var host = document.getElementById("site-header");
     if (!host) return;
     var page = location.pathname.split("/").pop() || "index.html";
-    var links = NAV.map(function (n) {
+    var links = NAV.map(function (n, i) {
       var cur = n[0] === page ? ' aria-current="page"' : "";
-      return '<li><a href="' + n[0] + '"' + cur + ">" + n[1] + "</a></li>";
+      return '<li style="--i:' + i + '"><a href="' + n[0] + '"' + cur + ">" + n[1] + "</a></li>";
     }).join("");
 
     host.className = "site-header";
@@ -169,7 +169,14 @@
     if (!filled(src)) return;
     var img = new Image();
     img.alt = alt;
-    img.onload = function () { box.appendChild(img); if (revealParent) box.hidden = false; };
+    img.onload = function () {
+      box.appendChild(img);
+      if (revealParent) {
+        box.hidden = false;
+        var group = box.closest("[data-logo-group]");
+        if (group) group.hidden = false;
+      }
+    };
     img.src = src; // إن لم يوجد الملف لا يظهر شيء
   }
 
@@ -331,13 +338,127 @@
     });
   }
 
+  /* ---------- الحركة والتنقل ---------- */
+  var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // دخول ناعم للمحتوى في المتصفحات التي لا تدعم الانتقال بين الصفحات
+  function initPageEnter() {
+    if (REDUCED) return;
+    if (!("CSSViewTransitionRule" in window)) document.documentElement.classList.add("anim-enter");
+  }
+
+  // الهيدر يصغر عند التمرير
+  function initHeaderScroll() {
+    var h = document.getElementById("site-header");
+    if (!h) return;
+    var on = false;
+    var update = function () {
+      var s = window.scrollY > 24;
+      if (s !== on) { on = s; h.classList.toggle("is-scrolled", s); }
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+  }
+
+  // شريط تقدّم ذهبي عند الانتقال إلى صفحة أخرى داخل الموقع
+  function initNavProgress() {
+    var bar = document.createElement("div");
+    bar.className = "nav-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest("a[href]");
+      if (!a || a.target === "_blank") return;
+      var url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname) return; // رابط داخل الصفحة نفسها
+      bar.classList.remove("is-active");
+      void bar.offsetWidth;
+      bar.classList.add("is-active");
+    });
+    // عند الرجوع بزر «رجوع» تعود الصفحة من الذاكرة: أخفِ الشريط
+    window.addEventListener("pageshow", function () { bar.classList.remove("is-active"); });
+  }
+
+  // ظهور العناصر عند التمرير، بتتابع داخل كل مجموعة
+  function initReveal() {
+    if (REDUCED || !("IntersectionObserver" in window)) return;
+    var sel = ".section .section-head, .section .card, .stage, .steps li, .faq details, .section .table-wrap, .prize-mini > div";
+    var els = Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (el) {
+      return !el.closest(".home-hero, .page-hero") && !el.parentNode.closest(".reveal");
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("is-visible"); io.unobserve(en.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    els.forEach(function (el) {
+      var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return els.indexOf(c) !== -1; });
+      el.style.setProperty("--d", Math.min(sibs.indexOf(el), 6) * 0.07 + "s");
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+  }
+
+  // صفحة المجالات: إبراز شريحة المجال الظاهر على الشاشة
+  function initChipSpy() {
+    var chips = document.querySelectorAll(".chips a[href^='#']");
+    if (!chips.length || !("IntersectionObserver" in window)) return;
+    var map = {};
+    chips.forEach(function (c) { map[c.getAttribute("href").slice(1)] = c; });
+    var current = null;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var c = map[en.target.id];
+        if (!c || c === current) return;
+        if (current) current.classList.remove("is-active");
+        current = c;
+        c.classList.add("is-active");
+        var box = c.parentNode;
+        box.scrollTo({ left: c.offsetLeft - (box.clientWidth - c.offsetWidth) / 2, behavior: REDUCED ? "auto" : "smooth" });
+      });
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
+  // رابط مباشر إلى قسم (مثل fields.html#art): بعد تحميل الخطوط والبيانات يتغير طول
+  // المحتوى فوق القسم، فنعيد ضبط موضعه حتى يصل الزائر إلى القسم الصحيح
+  function realignHash() {
+    if (!location.hash || location.hash.length < 2) return;
+    var el;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; }
+    if (!el) return;
+    var top = el.getBoundingClientRect().top;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    if (Math.abs(top - margin) > 4) window.scrollTo({ top: window.scrollY + top - margin, behavior: "auto" });
+  }
+  function initHashAlign() {
+    if (!location.hash) return;
+    var userMoved = false;
+    ["wheel", "touchstart", "keydown"].forEach(function (t) {
+      window.addEventListener(t, function () { userMoved = true; }, { once: true, passive: true });
+    });
+    var run = function () { if (!userMoved) realignHash(); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    window.addEventListener("load", run);
+    return run;
+  }
+
   /* ---------- التشغيل ---------- */
+  var hashAlign = initHashAlign();
+  initPageEnter();
   renderHeader();
   renderFooter();
   renderBottomBar();
   bindButtons();
   renderStages();
   initAgeCheck();
+  initHeaderScroll();
+  initNavProgress();
+  initReveal();
+  initChipSpy();
 
   fetch("data/site.json", { cache: "no-cache" })
     .then(function (r) { return r.ok ? r.json() : {}; })
@@ -349,5 +470,6 @@
       bindButtons();
       renderDeadline();
       renderQualifiers();
+      if (hashAlign) hashAlign();
     });
 })();

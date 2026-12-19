@@ -55,8 +55,10 @@ li { margin-bottom: .35em; }
 .header-inner { display: flex; align-items: center; gap: .75rem; min-height: 64px; }
 .brand { display: flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; flex: 1; min-width: 0; }
 .brand:hover { color: #fff; }
-.brand-logos { display: flex; gap: .35rem; }
-.brand-logos img { height: 40px; width: auto; background: #fff; border-radius: 8px; padding: 2px; }
+.brand-logos { display: flex; align-items: center; gap: .4rem; background: #fff; border-radius: 12px; padding: 4px 8px; flex-shrink: 0; }
+.brand-logos:empty { display: none; }
+.brand-logos img { height: 40px; width: auto; transition: height .25s ease; }
+.site-header.is-scrolled .brand-logos img { height: 32px; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }
 .brand-title { font-family: var(--font-head); font-weight: 700; font-size: .98rem; }
 .brand-sub { font-size: .8rem; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -161,7 +163,14 @@ main { display: block; }
 .home-hero h1 { color: #fff; font-size: clamp(1.75rem, 6.5vw, 3rem); margin-bottom: .5rem; }
 .home-hero .year { color: #f2cf8d; }
 .home-hero p { font-size: 1.12rem; opacity: .94; max-width: 60ch; }
-.hero-logo-box img { width: 120px; height: auto; background: #fff; border-radius: 18px; padding: 8px; margin-bottom: 1rem; }
+.hero-logos {
+  display: flex; width: fit-content; align-items: center; gap: 1.2rem; background: rgba(255,255,255,.96);
+  border-radius: 20px; padding: .8rem 1.3rem; margin-bottom: 1.2rem; box-shadow: 0 10px 30px rgba(0,0,0,.18);
+}
+.hero-logos span { display: block; }
+.hero-logos img { height: 96px; width: auto; }
+.hero-logos span + span:not([hidden]) { border-inline-start: 1px solid var(--line); padding-inline-start: 1.2rem; }
+@media (max-width: 420px) { .hero-logos img { height: 72px; } .hero-logos { gap: .9rem; padding: .7rem 1rem; } .hero-logos span + span:not([hidden]) { padding-inline-start: .9rem; } }
 .hero-actions { margin-top: 1.4rem; }
 .hero-actions .btn-outline { color: #fff; border-color: rgba(255,255,255,.6); }
 .hero-actions .btn-outline:hover { background: rgba(255,255,255,.12); }
@@ -200,7 +209,7 @@ a.field-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(11
 .chips { display: flex; gap: .5rem; overflow-x: auto; padding: .2rem 0 .8rem; scrollbar-width: thin; }
 .chips a { flex-shrink: 0; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: .45rem 1rem; text-decoration: none; font-weight: 700; font-size: .95rem; color: var(--teal-900); }
 .chips a:hover { border-color: var(--teal-700); }
-.field-detail { scroll-margin-top: 90px; margin-bottom: 1.4rem; }
+.field-detail { scroll-margin-top: 130px; margin-bottom: 1.4rem; }
 .field-detail-head { display: flex; gap: .9rem; align-items: center; margin-bottom: .8rem; }
 .field-detail-head h2 { margin: 0; }
 .field-detail h3 { margin-top: 1.2rem; font-size: 1.05rem; color: var(--teal-700); }
@@ -275,6 +284,101 @@ a.contact-item:hover { border-color: var(--teal-700); color: var(--ink); }
 .footer-links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; list-style: none; padding: 0; margin: 0; }
 .footer-links li { margin: 0; }
 .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+/* =================================================================
+   الحركة والتنقل
+   ================================================================= */
+
+/* 1) انتقال سلس بين الصفحات (Chrome / Edge / Safari الحديثة) */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+.bottom-bar { view-transition-name: bottom-bar; }
+::view-transition-old(root) { animation: vt-out .22s ease both; }
+::view-transition-new(root) { animation: vt-in .38s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
+
+/* بديل للمتصفحات التي لا تدعم الانتقال: دخول ناعم للمحتوى */
+html.anim-enter main { animation: page-in .45s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(16px); } }
+
+/* 2) شريط تقدّم ذهبي أعلى الصفحة عند الانتقال */
+.nav-progress {
+  position: fixed; top: 0; inset-inline: 0; height: 3px; z-index: 200; pointer-events: none;
+  background: linear-gradient(90deg, var(--gold), #f2cf8d); transform-origin: right; transform: scaleX(0); opacity: 0;
+}
+.nav-progress.is-active { opacity: 1; animation: progress 1.2s cubic-bezier(.1,.7,.2,1) forwards; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(.85); } }
+
+/* 3) ظهور العناصر عند التمرير */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* 4) الهيدر: يصغر ويظهر ظله عند التمرير */
+.site-header { transition: box-shadow .25s ease; }
+.header-inner { transition: min-height .25s ease; }
+.site-header.is-scrolled { box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+.site-header.is-scrolled .header-inner { min-height: 54px; }
+
+/* 5) القائمة: انزلاق عند الفتح وخط متحرك تحت الروابط */
+@media (max-width: 1079px) {
+  .site-nav { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s ease; }
+  .site-nav > ul { overflow: hidden; min-height: 0; padding-block: 0; transition: padding .32s ease; }
+  .site-nav[data-open="false"] { display: grid; }
+  .site-nav[data-open="true"] { grid-template-rows: 1fr; }
+  .site-nav[data-open="true"] > ul { padding-block: .5rem 1rem; }
+  .site-nav li { opacity: 0; transform: translateX(16px); transition: opacity .25s ease, transform .3s ease; }
+  .site-nav[data-open="true"] li { opacity: 1; transform: none; }
+  .site-nav[data-open="true"] li:nth-child(n) { transition-delay: calc(var(--i, 0) * 30ms); }
+}
+@media (min-width: 1080px) {
+  .site-nav a { position: relative; }
+  .site-nav a::after {
+    content: ""; position: absolute; inset-inline: .75rem; bottom: .2rem; height: 2px; border-radius: 2px;
+    background: #f2cf8d; transform: scaleX(0); transition: transform .25s ease;
+  }
+  .site-nav a:hover::after { transform: scaleX(1); }
+  .site-nav a[aria-current="page"]::after { display: none; }
+}
+
+/* 6) الأزرار والبطاقات */
+.btn { transition: transform .15s ease, background .2s ease, box-shadow .2s ease; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.14); }
+.btn:active { transform: scale(.97); }
+.bottom-bar .btn-primary { animation: cta-pulse 2.8s ease-in-out 1.5s 2; }
+@keyframes cta-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(185,131,42,.5); } 50% { box-shadow: 0 0 0 10px rgba(185,131,42,0); } }
+a.field-card .field-icon { transition: transform .3s cubic-bezier(.3,1.6,.5,1), background .2s ease; }
+a.field-card:hover .field-icon { transform: rotate(-8deg) scale(1.08); background: #f6e6c6; color: var(--gold-dark); }
+
+/* 7) الواجهة الرئيسية: الشعارات والعنوان */
+.hero-logos { animation: logos-in .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes logos-in { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
+.home-hero h1, .home-hero p, .home-hero .eyebrow, .hero-actions { animation: page-in .6s cubic-bezier(.2,.7,.2,1) both; }
+.home-hero .eyebrow { animation-delay: .1s; }
+.home-hero h1 { animation-delay: .18s; }
+.home-hero p { animation-delay: .28s; }
+.hero-actions { animation-delay: .38s; }
+
+/* 8) المرحلة الحالية تنبض بهدوء */
+.stage.is-current { animation: stage-glow 2.6s ease-in-out infinite; }
+@keyframes stage-glow { 50% { box-shadow: 0 0 0 8px rgba(185,131,42,.10); } }
+
+/* 9) شرائح المجالات: إبراز المجال الظاهر أثناء التمرير */
+.chips { position: sticky; top: 54px; z-index: 20; background: var(--sand-50); margin-inline: -1rem; padding-inline: 1rem; }
+.chips a { transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.chips a.is-active { background: var(--teal-700); border-color: var(--teal-700); color: #fff; }
+
+/* 10) الأسئلة الشائعة: فتح ناعم */
+.faq details[open] > div { animation: faq-open .3s ease both; }
+@keyframes faq-open { from { opacity: 0; transform: translateY(-6px); } }
+.faq summary::after { transition: transform .25s ease; }
+
+/* احترام إعداد «تقليل الحركة» في جهاز الزائر */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}
 
 @media print {
   .site-header, .bottom-bar, .site-footer, .btn { display: none !important; }
