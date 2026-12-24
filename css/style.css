@@ -373,6 +373,47 @@ a.field-card:hover .field-icon { transform: rotate(-8deg) scale(1.08); backgroun
 @keyframes faq-open { from { opacity: 0; transform: translateY(-6px); } }
 .faq summary::after { transition: transform .25s ease; }
 
+/* =================================================================
+   الأخبار
+   ================================================================= */
+.news-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+a.news-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(11,63,59,.14); color: inherit; }
+.news-thumb { aspect-ratio: 16 / 10; background: var(--sand-100); overflow: hidden; }
+.news-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+a.news-card:hover .news-thumb img { transform: scale(1.04); }
+.news-card-body { padding: 1rem 1.15rem 1.2rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
+.news-card h3 { font-size: 1.05rem; line-height: 1.7; margin: 0; }
+.news-card p { margin: 0; color: var(--muted); font-size: .98rem; }
+.news-more { margin-top: auto; padding-top: .4rem; font-family: var(--font-head); font-weight: 700; font-size: .92rem; color: var(--gold-dark); }
+.news-more::after { content: " ←"; }
+.news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--muted); font-size: .92rem; }
+.news-meta .badge { margin: 0; }
+
+.news-article { max-width: 780px; margin-inline: auto; }
+.news-back { margin: 0 0 .8rem; font-weight: 700; }
+.news-back a { text-decoration: none; }
+.news-title { font-size: clamp(1.35rem, 4.6vw, 2rem); line-height: 1.6; margin: .6rem 0 1rem; }
+.news-hero-img { display: block; border-radius: var(--radius); overflow: hidden; background: var(--sand-100); margin-bottom: 1.3rem; box-shadow: var(--shadow); }
+.news-hero-img img { width: 100%; height: auto; }
+.news-body { font-size: 1.12rem; line-height: 2; }
+.news-body p:last-child { font-family: var(--font-head); color: var(--teal-700); }
+.news-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; margin: 1.4rem 0; }
+.news-gallery-item { display: block; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--sand-100); }
+.news-gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.news-gallery-item:hover img { transform: scale(1.05); }
+.news-actions { margin-top: 1.5rem; }
+
+.lightbox { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+.lightbox::backdrop { background: rgba(8, 20, 19, .92); }
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox img { max-width: calc(100vw - 2rem); max-height: calc(100vh - 6rem); border-radius: 10px; }
+.lightbox button { direction: ltr; position: fixed; border: 0; background: rgba(255,255,255,.15); color: #fff; border-radius: 50%; width: 48px; height: 48px; font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.lightbox button:hover { background: rgba(255,255,255,.28); }
+/* مواضع ثابتة: السابق يمين، التالي يسار (اتجاه القراءة العربية) */
+.lightbox-close { top: 1rem; right: 1rem; }
+.lightbox-prev { top: 50%; right: .6rem; transform: translateY(-50%); }
+.lightbox-next { top: 50%; left: .6rem; transform: translateY(-50%); }
+
 /* احترام إعداد «تقليل الحركة» في جهاز الزائر */
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }

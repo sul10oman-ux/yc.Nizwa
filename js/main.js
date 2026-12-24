@@ -7,6 +7,7 @@
 
   var NAV = [
     ["index.html", "الرئيسية"],
+    ["news.html", "الأخبار"],
     ["about.html", "عن المسابقة"],
     ["fields.html", "المجالات"],
     ["stages.html", "المراحل والمواعيد"],
